@@ -1,8 +1,8 @@
-\# Sistema de Gestión de Ventas con PL/SQL
+# Sistema de Gestión de Ventas con PL/SQL
 
 
 
-\## Descripción del proyecto
+## Descripción del proyecto
 
 
 
@@ -18,41 +18,41 @@ Como parte del control de auditoría, también se incluyen tablas de bitácora p
 
 
 
-\## Objetivos
+## Objetivos
 
 
 
-\- Diseñar un modelo relacional para la gestión de ventas.
+- Diseñar un modelo relacional para la gestión de ventas.
 
-\- Implementar procedimientos almacenados para cálculos automáticos.
+- Implementar procedimientos almacenados para cálculos automáticos.
 
-\- Utilizar cursores en PL/SQL para recorrer registros de ventas.
+- Utilizar cursores en PL/SQL para recorrer registros de ventas.
 
-\- Implementar una versión optimizada de cálculos sin utilizar cursores.
+- Implementar una versión optimizada de cálculos sin utilizar cursores.
 
-\- Registrar información en tablas de bitácora mediante triggers.
-
-
-
-\## Tecnologías utilizadas
+- Registrar información en tablas de bitácora mediante triggers.
 
 
 
-\- Oracle SQL
-
-\- PL/SQL
-
-\- Procedimientos almacenados
-
-\- Cursores
-
-\- Triggers
-
-\- Modelo relacional de bases de datos
+## Tecnologías utilizadas
 
 
 
-\## Estructura de la base de datos
+- Oracle SQL
+
+- PL/SQL
+
+- Procedimientos almacenados
+
+- Cursores
+
+- Triggers
+
+- Modelo relacional de bases de datos
+
+
+
+## Estructura de la base de datos
 
 
 
@@ -60,7 +60,7 @@ El sistema está compuesto por las siguientes tablas principales:
 
 
 
-\### Tabla productos
+### Tabla productos
 
 Almacena la información de los productos disponibles.
 
@@ -68,15 +68,15 @@ Almacena la información de los productos disponibles.
 
 Campos principales:
 
-\- id\_producto (PK)
+- id_producto (PK)
 
-\- descripcion
+- descripcion
 
-\- precio\_unitario
+- precio_unitario
 
 
 
-\### Tabla ventas\_enc
+### Tabla ventas_enc
 
 Representa el encabezado de cada venta.
 
@@ -84,15 +84,15 @@ Representa el encabezado de cada venta.
 
 Campos principales:
 
-\- id\_venta (PK)
+- id_venta (PK)
 
-\- fecha
+- fecha
 
-\- total
+- total
 
 
 
-\### Tabla ventas\_det
+### Tabla ventas_det
 
 Contiene el detalle de los productos vendidos en cada venta.
 
@@ -100,23 +100,23 @@ Contiene el detalle de los productos vendidos en cada venta.
 
 Campos principales:
 
-\- id\_det (PK)
+- id_det (PK)
 
-\- id\_venta (FK)
+- id_venta (FK)
 
-\- id\_producto (FK)
+- id_producto (FK)
 
-\- cantidad
+- cantidad
 
-\- iva
+- iva
 
-\- precio\_venta
+- precio_venta
 
-\- utilidad
+- utilidad
 
 
 
-\## Bitácoras
+## Bitácoras
 
 
 
@@ -124,19 +124,19 @@ Se implementan tablas de bitácora para registrar los cambios realizados en las 
 
 
 
-\### ventas\_enc\_bitacora
+### ventas_enc_bitacora
 
 Guarda registros históricos del encabezado de ventas.
 
 
 
-\### ventas\_det\_bitacora
+### ventas_det_bitacora
 
 Guarda registros históricos del detalle de ventas.
 
 
 
-\## Procedimientos almacenados
+## Procedimientos almacenados
 
 
 
@@ -144,7 +144,7 @@ Se implementan dos procedimientos principales:
 
 
 
-\### calculos\_con\_cursor
+### calculos_con_cursor
 
 
 
@@ -152,17 +152,17 @@ Este procedimiento utiliza un cursor para recorrer cada registro del detalle de 
 
 
 
-\- Precio de venta del producto
+- Precio de venta del producto
 
-\- IVA correspondiente
+- IVA correspondiente
 
-\- Utilidad generada
+- Utilidad generada
 
-\- Total de la venta
+- Total de la venta
 
 
 
-\### calculos\_sin\_cursor
+### calculos_sin_cursor
 
 
 
@@ -170,27 +170,27 @@ Este procedimiento realiza los mismos cálculos utilizando operaciones SQL direc
 
 
 
-\## Funcionalidades principales
+## Funcionalidades principales
 
 
 
-\- Registro de productos
+- Registro de productos
 
-\- Registro de ventas
+- Registro de ventas
 
-\- Registro del detalle de productos vendidos
+- Registro del detalle de productos vendidos
 
-\- Cálculo automático de IVA
+- Cálculo automático de IVA
 
-\- Cálculo de utilidad por producto
+- Cálculo de utilidad por producto
 
-\- Cálculo del total de la venta
+- Cálculo del total de la venta
 
-\- Registro de cambios en bitácoras mediante triggers
+- Registro de cambios en bitácoras mediante triggers
 
 
 
-\## Autor
+## Autor
 
 
 

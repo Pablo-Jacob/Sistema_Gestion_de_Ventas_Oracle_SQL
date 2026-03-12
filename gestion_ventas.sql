@@ -36,7 +36,7 @@ CREATE TABLE ventas_enc_bitacora(
         CONSTRAINT id_venta_not_null NOT NULL,
     fecha DATE DEFAULT SYSDATE,
     total NUMBER(10, 2),
-        CONSTRAINT id_venta_bitacora_pk PRIMARY KEY(id_venta)
+        CONSTRAINT id_venta_bitacora_pk PRIMARY KEY(id_venta_bitacora)
 );
 
 CREATE TABLE ventas_det_bitacora(
@@ -55,7 +55,7 @@ CREATE TABLE ventas_det_bitacora(
         CONSTRAINT precio_venta_not_null NOT NULL,
     utilidad NUMBER(10, 2)
         CONSTRAINT utilidad_not_null NOT NULL,
-        CONSTRAINT id_det_bitacora_pk PRIMARY KEY(id_det)
+        CONSTRAINT id_det_bitacora_pk PRIMARY KEY(id_det_bitacora)
 );
 
 CREATE OR REPLACE PROCEDURE calculos_con_cursor(in_id_venta IN NUMBER)
@@ -99,6 +99,8 @@ BEGIN
             precio_venta = v_precio_venta_unitario,
             utilidad = v_utilidad_total
         WHERE id_det = v_id_det;
+        
+        COMMIT;
     END LOOP;
     
     CLOSE calculos_cursor;
@@ -106,6 +108,8 @@ BEGIN
     UPDATE ventas_enc
         SET total = v_total
         WHERE id_venta = in_id_venta;
+    
+    COMMIT;
 END;
 /
 
@@ -157,6 +161,8 @@ BEGIN
             )
     WHERE id_venta = in_id_venta;
     
+    COMMIT;
+    
     UPDATE ventas_enc
     SET total =
         (
@@ -166,5 +172,118 @@ BEGIN
             WHERE id_venta = in_id_venta
         )
     WHERE id_venta = in_id_venta;
+    
+    COMMIT;
 END;
 /
+
+CREATE OR REPLACE TRIGGER ventas_enc_insert
+AFTER INSERT ON ventas_enc
+FOR EACH ROW
+BEGIN
+    INSERT INTO ventas_enc_bitacora(id_venta, total)
+        VALUES(:NEW.id_venta, :NEW.total);
+END;
+/
+
+CREATE OR REPLACE TRIGGER ventas_enc_update
+AFTER UPDATE ON ventas_enc
+FOR EACH ROW
+BEGIN
+    INSERT INTO ventas_enc_bitacora(id_venta, total)
+        VALUES(:NEW.id_venta, :NEW.total);
+END;
+/
+
+CREATE OR REPLACE TRIGGER ventas_det_bitacora_insert
+AFTER INSERT ON ventas_det
+FOR EACH ROW
+BEGIN
+    INSERT INTO ventas_det_bitacora
+        (
+            id_det,
+            id_venta,
+            id_producto,
+            cantidad,
+            iva,
+            precio_venta,
+            utilidad
+        )
+        VALUES
+        (
+            :NEW.id_det,
+            :NEW.id_venta,
+            :NEW.id_producto,
+            :NEW.cantidad,
+            :NEW.iva,
+            :NEW.precio_venta,
+            :NEW.utilidad
+        );
+END;
+/
+
+CREATE OR REPLACE TRIGGER ventas_det_bitacora_update
+AFTER UPDATE ON ventas_det
+FOR EACH ROW
+BEGIN
+    INSERT INTO ventas_det_bitacora
+        (
+            id_det,
+            id_venta,
+            id_producto,
+            cantidad,
+            iva,
+            precio_venta,
+            utilidad
+        )
+        VALUES
+        (
+            :NEW.id_det,
+            :NEW.id_venta,
+            :NEW.id_producto,
+            :NEW.cantidad,
+            :NEW.iva,
+            :NEW.precio_venta,
+            :NEW.utilidad
+        );
+END;
+/
+
+INSERT INTO productos(descripcion, precio_unitario)
+    VALUES('Teclado Logitech', 192.00);
+
+INSERT INTO productos(descripcion, precio_unitario)
+    VALUES('Mouse Inalambrico Microsoft', 199.00);
+
+COMMIT;
+
+INSERT INTO ventas_enc(total) VALUES(0);
+COMMIT;
+
+INSERT INTO ventas_det
+    (
+        id_venta,
+        id_producto,
+        cantidad,
+        iva,
+        precio_venta,
+        utilidad
+    )
+    VALUES
+    (
+        (SELECT MAX(id_venta) FROM ventas_enc),
+        1,
+        1,
+        0,
+        0,
+        0
+    );
+COMMIT;
+
+EXECUTE calculos_sin_cursor(2);
+
+SELECT *FROM productos;
+SELECT *FROM ventas_enc;
+SELECT *FROM ventas_enc_bitacora;
+SELECT *FROM ventas_det;
+SELECT *FROM ventas_det_bitacora;
